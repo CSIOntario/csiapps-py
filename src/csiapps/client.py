@@ -271,7 +271,7 @@ def make_request(
 
     Args:
         endpoint: Warehouse endpoint path, with or without leading/trailing
-            slashes (e.g. ``"api/warehouse/data-records"``).
+            slashes (e.g. ``"api/warehouse/v2/data-records/"``).
         method: HTTP method, e.g. ``"GET"`` or ``"POST"``. Defaults to ``"GET"``.
         body: JSON-serialisable request body for write methods. ``None`` sends no
             body.
@@ -314,7 +314,7 @@ def make_request(
 
         csiapps.set_sandbox_mode(True)
         csiapps.make_request(
-            "api/warehouse/data-records",
+            "api/warehouse/v2/data-records/",
             query={"source_uuid": "my-source"},
         )
         # -> {'count': 0, 'next': None, 'previous': None, 'results': []}
@@ -401,7 +401,7 @@ def fetch_ams_mapping(
 
     columns = ["id", "vendor", "vendor_profile_id", "vendor_profile_name"]
     pages = make_request(
-        "api/warehouse/data-records",
+        "api/warehouse/v2/data-records/",
         query={"source_uuid": source_uuid},
         token=token,
         paginate=True,
@@ -477,7 +477,7 @@ def fetch_ams_mapping(
 
 
 def fetch_org_options(token: str | None = None, sandbox: bool | None = None) -> dict:
-    """Fetch sport-organisation options as a ``{value: label}`` dict.
+    """Fetch all accessible sport-organisation options as a ``{value: label}`` dict.
 
     The returned mapping plugs directly into a Shiny select input's ``choices=``
     argument, which maps each value to its displayed label.
@@ -521,14 +521,10 @@ def fetch_org_options(token: str | None = None, sandbox: bool | None = None) -> 
 
         return _sb._sandbox_org_options()
 
-    items = make_request(config.SPORT_ORG_ENDPOINT, token=token,
+    pages = make_request(config.SPORT_ORG_ENDPOINT, token=token,
                          query={"limit": 1000}, headers={"Accept": "application/json"},
-                         sandbox=False)
-    if isinstance(items, dict) and items.get("results") is not None:
-        return {it.get("id"): it.get("name") for it in items["results"]}
-    if isinstance(items, list):
-        return {v: v for v in items}
-    return {}
+                         sandbox=False, paginate=True)
+    return {item["id"]: item["name"] for page in pages for item in page["results"]}
 
 
 def fetch_profiles(

@@ -33,8 +33,10 @@ RECORDS = [
 
 def test_fetch_ams_mapping_returns_four_column_sandbox_dataframe():
     csiapps.register_sandbox_schema("ams-test", SCHEMA)
+    schema = csiapps.make_request("/api/warehouse/v2/data-sources/ams-test/", sandbox=True)
+    assert schema["head_primary_definition"]["schema"] == SCHEMA
     csiapps.make_request(
-        "api/warehouse/ingestion/primary/",
+        "api/warehouse/v2/ingestion/primary/",
         method="POST",
         body={"source": "ams-test", "records": RECORDS, "subject_field": "id"},
         sandbox=True,
@@ -44,6 +46,10 @@ def test_fetch_ams_mapping_returns_four_column_sandbox_dataframe():
 
     assert isinstance(actual, pd.DataFrame)
     pd.testing.assert_frame_equal(actual, pd.DataFrame(RECORDS))
+    legacy = csiapps.make_request(
+        "api/warehouse/data-records", query={"source_uuid": "ams-test"}, sandbox=True
+    )
+    assert [record["data"] for record in legacy["results"]] == RECORDS
 
 
 def test_fetch_ams_mapping_reduces_paginated_production_history(monkeypatch):
@@ -148,8 +154,9 @@ def test_fetch_ams_mapping_reduces_paginated_production_history(monkeypatch):
 def test_fetch_ams_mapping_handles_empty_malformed_and_environment_uuid(monkeypatch):
     seen = {}
 
-    def empty_request(*args, **kwargs):
+    def empty_request(endpoint, **kwargs):
         seen.update(kwargs)
+        seen["endpoint"] = endpoint
         return [{"results": []}]
 
     monkeypatch.setenv("AMS_MAPPING_UUID", "env-ams")
@@ -157,6 +164,7 @@ def test_fetch_ams_mapping_handles_empty_malformed_and_environment_uuid(monkeypa
     empty = csiapps.fetch_ams_mapping(sandbox=False)
     assert list(empty.columns) == ["id", "vendor", "vendor_profile_id", "vendor_profile_name"]
     assert empty.empty
+    assert seen["endpoint"] == "api/warehouse/v2/data-records/"
     assert seen["query"] == {"source_uuid": "env-ams"}
 
     monkeypatch.setattr(

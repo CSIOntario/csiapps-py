@@ -244,7 +244,7 @@ def _random_names(n):
 
 def _make_profile(id, sport_org_id, first, last):
     # One prod-shaped athlete profile; placeholder fields match the
-    # /api/registration/profile/ payload shape.
+    # /api/registration/v2/profile/ payload shape.
     org_name = _state["orgs"][str(sport_org_id)]["name"]
     return {
         "role_slug": "athlete",
@@ -485,6 +485,8 @@ def _make_sandbox_request(
     if query is None:
         query = {}
     ep = endpoint.strip("/")
+    if ep.startswith("api/warehouse/v2/"):
+        ep = "api/warehouse/" + ep.removeprefix("api/warehouse/v2/")
     method = method.upper()
     _message(f"csiapps sandbox: emulating {method} {ep} (no real API call made)")
 
@@ -531,9 +533,9 @@ def _make_sandbox_request(
     sandbox_error(
         501,
         f"endpoint '{ep}' ({method}) is not emulated by the sandbox. Supported: "
-        "GET api/warehouse/data-sources/{uuid}, "
-        "POST api/warehouse/ingestion/primary/, "
-        "GET api/warehouse/data-records.",
+        "GET api/warehouse/v2/data-sources/{uuid}/, "
+        "POST api/warehouse/v2/ingestion/primary/, "
+        "GET api/warehouse/v2/data-records/ (unversioned aliases also supported).",
     )
 
 

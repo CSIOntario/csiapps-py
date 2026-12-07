@@ -52,7 +52,7 @@ def test_set_institute_valid_and_urls():
     assert config.site_url() == "https://apps.csiontario.ca"
     assert config.auth_url() == "https://apps.csiontario.ca/o/authorize/"
     assert config.token_url() == "https://apps.csiontario.ca/o/token/"
-    assert config.userinfo_url() == "https://apps.csiontario.ca/api/csiauth/me/"
+    assert config.userinfo_url() == "https://apps.csiontario.ca/api/csiauth/v2/me/"
 
 
 def test_set_institute_accepts_atlantic_and_builds_urls():
@@ -60,7 +60,7 @@ def test_set_institute_accepts_atlantic_and_builds_urls():
     assert config.site_url() == "https://apps.csiatlantic.ca"
     assert config.auth_url() == "https://apps.csiatlantic.ca/o/authorize/"
     assert config.token_url() == "https://apps.csiatlantic.ca/o/token/"
-    assert config.userinfo_url() == "https://apps.csiatlantic.ca/api/csiauth/me/"
+    assert config.userinfo_url() == "https://apps.csiatlantic.ca/api/csiauth/v2/me/"
 
 
 def test_set_institute_rejects_unknown():

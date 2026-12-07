@@ -91,13 +91,15 @@ def test_make_request_paginates():
 
 @respx.mock
 def test_fetch_org_options_maps_results():
-    respx.get(f"{SITE}{config.SPORT_ORG_ENDPOINT}").mock(
-        return_value=httpx.Response(
-            200, json={"results": [{"name": "Rowing Canada", "id": 42}]}
-        )
-    )
+    url = f"{SITE}/api/registration/v2/organization/"
+    respx.get(url).side_effect = [
+        httpx.Response(200, json={
+            "results": [{"name": "Rowing Canada", "id": 42}], "next": f"{url}?offset=1",
+        }),
+        httpx.Response(200, json={"results": [{"name": "Cinderball", "id": 220}]}),
+    ]
     # {value: label} -- plugs straight into ui.input_select(choices=...)
-    assert fetch_org_options(token="tok", sandbox=False) == {42: "Rowing Canada"}
+    assert fetch_org_options(token="tok", sandbox=False) == {42: "Rowing Canada", 220: "Cinderball"}
 
 
 def test_fetch_org_options_requires_token():
@@ -110,14 +112,15 @@ def test_fetch_org_options_requires_token():
 
 @respx.mock
 def test_fetch_profiles_accumulates_pages():
-    url = f"{SITE}{config.PROFILE_ENDPOINT}"
+    url = f"{SITE}/api/registration/v2/profile/"
     route = respx.get(url)
     route.side_effect = [
         httpx.Response(200, json={"results": [{"id": 1}], "next": f"{url}?offset=100"}),
         httpx.Response(200, json={"results": [{"id": 2}], "next": None}),
     ]
-    profiles = fetch_profiles(token="tok", sandbox=False)
+    profiles = fetch_profiles(token="tok", filters={"sport_org_id": 220}, sandbox=False)
     assert [p["id"] for p in profiles] == [1, 2]
+    assert route.calls[0].request.url.params["sport_org_id"] == "220"
 
 
 @respx.mock
@@ -164,7 +167,7 @@ def test_fetch_profiles_stops_on_cycled_next():
 def test_fetch_profile_returns_json_and_encodes_id():
     # fetch_profile appends a trailing slash to the detail route (DRF APPEND_SLASH),
     # so the mock must include it or respx reports the request as unmocked.
-    respx.get(f"{SITE}{config.PROFILE_ENDPOINT}12%2F3/").mock(
+    respx.get(f"{SITE}/api/registration/v2/profile/12%2F3/").mock(
         return_value=httpx.Response(200, json={"id": "12/3"})
     )
     out = fetch_profile("12/3", token="tok", sandbox=False)

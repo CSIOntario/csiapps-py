@@ -13,8 +13,8 @@ import os
 import sys
 
 # ---- Warehouse / registration endpoint constants ----
-SPORT_ORG_ENDPOINT = "/api/registration/organization/"
-PROFILE_ENDPOINT = "/api/registration/profile/"
+SPORT_ORG_ENDPOINT = "/api/registration/v2/organization/"
+PROFILE_ENDPOINT = "/api/registration/v2/profile/"
 
 _VALID_INSTITUTES = ("csipacific", "csiontario", "csiatlantic")
 
@@ -85,7 +85,7 @@ def token_url() -> str:
 
 
 def userinfo_url() -> str:
-    return f"{site_url()}/api/csiauth/me/"
+    return f"{site_url()}/api/csiauth/v2/me/"
 
 
 def set_sandbox_mode(enabled: bool | None) -> None:

@@ -308,7 +308,7 @@ def test_unsupported_endpoints_are_501():
     msg = str(exc.value)
     assert re.search(r"API request failed \(501\)", msg)
     assert "not emulated" in msg
-    assert "api/warehouse/ingestion/primary" in msg
+    assert "api/warehouse/v2/ingestion/primary/" in msg
 
     with pytest.raises(RuntimeError, match="501"):
         make_request("api/warehouse/data-records", method="POST", sandbox=True)

@@ -48,9 +48,9 @@ csiapps.register_sandbox_schema("demo", {
     "type": "object", "required": ["id"],
     "properties": {"id": {"type": "string"}},
 })
-csiapps.make_request("api/warehouse/ingestion/primary/", method="POST",
+csiapps.make_request("api/warehouse/v2/ingestion/primary/", method="POST",
     body={"source": "demo", "records": [{"id": "a1"}], "subject_field": "id"})
-page = csiapps.make_request("api/warehouse/data-records", query={"source_uuid": "demo"})
+page = csiapps.make_request("api/warehouse/v2/data-records/", query={"source_uuid": "demo"})
 print(page["count"])   # 1
 ```
 
@@ -197,6 +197,14 @@ pushed. To preview, clone it alongside this one and run `mkdocs serve` there.
 Shipping a change to the package? Follow
 [Releasing csiapps](https://csiontario.github.io/csiapps/releasing/).
 
+
+## API v2
+
+The organisation, profile, user-info, and AMS mapping helpers use CSI API v2.
+Explicit paths passed to `make_request()` are unchanged. Apps migrating their
+own Warehouse calls should pass v2 paths and verify datasource and subject
+grants for the active profile. Sandbox Warehouse calls accept both v2 and
+unversioned paths.
 
 ## Unreleased: authentication and request compatibility
 

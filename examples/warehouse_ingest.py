@@ -17,7 +17,7 @@ def main():
     )
 
     csiapps.make_request(
-        "api/warehouse/ingestion/primary/",
+        "api/warehouse/v2/ingestion/primary/",
         method="POST",
         body={
             "source": "demo",
@@ -26,7 +26,7 @@ def main():
         },
     )
 
-    page = csiapps.make_request("api/warehouse/data-records", query={"source_uuid": "demo"})
+    page = csiapps.make_request("api/warehouse/v2/data-records/", query={"source_uuid": "demo"})
     assert page["count"] == 2, page
     print(f"retrieved {page['count']} record(s):")
     for rec in page["results"]:
