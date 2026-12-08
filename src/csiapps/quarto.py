@@ -8,7 +8,7 @@ from pathlib import Path
 
 from shiny import reactive, req
 
-from . import client, config
+from . import chrome, client, config
 from .shiny import _get_current_session, server_wrapper
 
 
@@ -41,9 +41,24 @@ def quarto_setup(
     runtime_config = {}
     if config_path.is_file():
         runtime_config = json.loads(config_path.read_text(encoding="utf-8"))
-        institute = runtime_config.get("institute")
-        if institute:
-            config.set_institute(institute)
+    runtime_branding = runtime_config.get("schema_version") == 2
+    legacy_institute = runtime_config.get("institute")
+    deployment_institute = config._institute_from_env()
+    if legacy_institute:
+        if deployment_institute is None:
+            config.set_institute(legacy_institute)
+        elif not runtime_branding and deployment_institute != legacy_institute:
+            raise ValueError(
+                "CSIAPPS_INSTITUTE differs from the rendered Quarto branding. "
+                "Update the csiapps Quarto extension and re-render."
+            )
+
+    if runtime_branding:
+        branding = {"name": chrome.institute_name(), "logo": chrome.logo_src()}
+
+        @reactive.effect(priority=100)
+        async def _brand_quarto():
+            await session.send_custom_message("csiapps_quarto_brand", branding)
 
     def initialize(input, output, session):
         initialized = reactive.value(False)

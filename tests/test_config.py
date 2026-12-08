@@ -47,22 +47,51 @@ def test_non_bool_override_is_false():
     assert is_sandbox_mode() is False
 
 
-def test_set_institute_valid_and_urls():
-    set_institute("csiontario")
-    assert config.site_url() == "https://apps.csiontario.ca"
-    assert config.auth_url() == "https://apps.csiontario.ca/o/authorize/"
-    assert config.token_url() == "https://apps.csiontario.ca/o/token/"
-    assert config.userinfo_url() == "https://apps.csiontario.ca/api/csiauth/v2/me/"
-
-
-def test_set_institute_accepts_atlantic_and_builds_urls():
-    set_institute("csiatlantic")
-    assert config.site_url() == "https://apps.csiatlantic.ca"
-    assert config.auth_url() == "https://apps.csiatlantic.ca/o/authorize/"
-    assert config.token_url() == "https://apps.csiatlantic.ca/o/token/"
-    assert config.userinfo_url() == "https://apps.csiatlantic.ca/api/csiauth/v2/me/"
-
-
 def test_set_institute_rejects_unknown():
     with pytest.raises(ValueError):
         set_institute("csiquebec")
+
+
+@pytest.mark.parametrize("institute", ["csipacific", "csiontario", "csiatlantic"])
+def test_valid_env_overrides_setter_for_urls_and_branding(monkeypatch, institute):
+    from csiapps import chrome
+
+    monkeypatch.setenv("CSIAPPS_INSTITUTE", institute)
+    set_institute("csiatlantic" if institute != "csiatlantic" else "csiontario")
+    site = f"https://apps.{institute}.ca"
+    assert config.get_institute() == institute
+    assert config.site_url() == site
+    assert config.auth_url() == site + "/o/authorize/"
+    assert config.token_url() == site + "/o/token/"
+    assert config.userinfo_url() == site + "/api/csiauth/v2/me/"
+    assert chrome.institute_name() == {
+        "csipacific": "CSI Pacific", "csiontario": "CSI Ontario", "csiatlantic": "CSI Atlantic"
+    }[institute]
+    assert chrome.logo_src() == chrome._LOGOS[institute]
+    expected_icon = chrome.FAVICON if institute == "csiontario" else chrome.logo_src()
+    assert chrome.favicon_src() == expected_icon
+
+
+@pytest.mark.parametrize("value", [None, "", " ", "CSIAtlantic", "csiatlantic ", "unknown"])
+def test_missing_valid_institute_prompts_for_environment(monkeypatch, value):
+    monkeypatch.setitem(config._state, "institute", None)
+    if value is not None:
+        monkeypatch.setenv("CSIAPPS_INSTITUTE", value)
+    with pytest.raises(ValueError, match="Set CSIAPPS_INSTITUTE"):
+        config.site_url()
+
+
+def test_app_startup_requires_a_valid_institute(monkeypatch):
+    from csiapps import check_secrets
+
+    monkeypatch.setitem(config._state, "institute", None)
+    with pytest.raises(ValueError, match="Set CSIAPPS_INSTITUTE"):
+        check_secrets(sandbox=True)
+
+
+@pytest.mark.parametrize("value", [None, "", " ", "CSIAtlantic", "csiatlantic ", "unknown"])
+def test_absent_or_invalid_environment_preserves_legacy_selection(monkeypatch, value):
+    set_institute("csiatlantic")
+    if value is not None:
+        monkeypatch.setenv("CSIAPPS_INSTITUTE", value)
+    assert config.site_url() == "https://apps.csiatlantic.ca"

@@ -10,7 +10,6 @@ from csiapps.streamlit import page_wrapper
 
 
 def _seed_sandbox() -> None:
-    csiapps.set_institute("csiontario")
     if csiapps.fetch_org_options():
         return
     csiapps.create_sport_org("Rowing Canada", id=100)

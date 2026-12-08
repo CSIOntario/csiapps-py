@@ -18,6 +18,11 @@ and depends on no framework, so `import csiapps` pulls in no web framework at
 all. The frameworks are symmetric, mutually exclusive optional extras: each app
 installs and imports only the one it uses.
 
+Set `CSIAPPS_INSTITUTE` before starting the app. Use `csipacific`,
+`csiontario`, or `csiatlantic` to select the OAuth and API host and the app
+branding. For example, run `export CSIAPPS_INSTITUTE=csiontario` locally or set
+the variable in the deployment environment.
+
 ## Installation
 
 ```bash

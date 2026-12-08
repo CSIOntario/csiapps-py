@@ -1,6 +1,7 @@
 """Setup boundaries for csiapps.quarto."""
 
 import asyncio
+import json
 
 import pytest
 
@@ -72,3 +73,67 @@ def test_quarto_setup_reveals_sandbox_without_a_token(monkeypatch, tmp_path):
             {"body": "<main>Local sandbox report</main>", "title": None},
         )
     ]
+
+
+@pytest.mark.parametrize(
+    ("schema", "legacy", "deployment", "expected"),
+    [
+        (1, "csiontario", None, "csiontario"),
+        (1, "csiontario", "typo", "csiontario"),
+        (1, "csiontario", "csiontario", "csiontario"),
+        (1, "csiontario", "csiatlantic", None),
+        (2, "csiontario", "csiatlantic", "csiatlantic"),
+        (2, "", "csipacific", "csipacific"),
+    ],
+)
+def test_quarto_resolves_institute_before_auth(
+    monkeypatch, tmp_path, schema, legacy, deployment, expected
+):
+    config_file = tmp_path / "config.json"
+    config_file.write_text(json.dumps({"schema_version": schema, "institute": legacy}))
+    if deployment is not None:
+        monkeypatch.setenv("CSIAPPS_INSTITUTE", deployment)
+    sent = []
+    auth_hosts = []
+
+    class Session:
+        async def send_custom_message(self, name, payload):
+            sent.append((name, payload))
+
+    monkeypatch.setattr(quarto, "_get_current_session", lambda: Session())
+
+    def run_effect(*, priority):
+        assert priority > 0
+
+        def register(effect):
+            asyncio.run(effect())
+            return effect
+
+        return register
+
+    monkeypatch.setattr(quarto.reactive, "effect", run_effect)
+
+    def start_auth(*args, **kwargs):
+        auth_hosts.append(quarto.config.site_url())
+        return lambda *args: None
+
+    monkeypatch.setattr(quarto, "server_wrapper", start_auth)
+
+    if expected is None:
+        with pytest.raises(ValueError, match="rendered Quarto branding"):
+            quarto.quarto_setup(config_file=config_file)
+        assert not auth_hosts
+        assert not sent
+        return
+
+    quarto.quarto_setup(config_file=config_file)
+    assert auth_hosts == [f"https://apps.{expected}.ca"]
+    if schema == 2:
+        assert sent == [
+            ("csiapps_quarto_brand", {
+                "name": quarto.chrome._DISPLAY_NAMES[expected],
+                "logo": quarto.chrome._LOGOS[expected],
+            })
+        ]
+    else:
+        assert not sent

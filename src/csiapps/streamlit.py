@@ -518,7 +518,7 @@ def page_wrapper(
     if not callable(app_specific_logic):
         raise TypeError("app_specific_logic must be callable")
     resolved = config.is_sandbox_mode() if sandbox is None else sandbox
-    st.set_page_config(page_icon=chrome.FAVICON)
+    st.set_page_config(page_icon=chrome.favicon_src())
     if resolved:
         _warn_if_multiworker()
         st.session_state[SANDBOX_TOKEN_KEY] = auth.seed_sandbox_token().get("access_token", "")

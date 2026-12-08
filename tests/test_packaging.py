@@ -118,11 +118,14 @@ def test_the_three_wrappers_coexist_in_one_process():
     # migrating an app, and their adapters must not collide.
     out = run(
         """
+        import os
+
         import csiapps
         from csiapps.shiny import ui_wrapper
         from csiapps.dash import attach, layout_wrapper
         import csiapps.streamlit
         from csiapps import client
+        os.environ["CSIAPPS_INSTITUTE"] = "csipacific"
         csiapps.set_sandbox_mode(True)
         assert 'csi-navbar' in str(ui_wrapper())
         assert 'csi-navbar' in str(layout_wrapper()())
@@ -131,6 +134,22 @@ def test_the_three_wrappers_coexist_in_one_process():
         """
     )
     assert out.endswith("ok")
+
+
+def test_fresh_process_requires_an_institute():
+    assert run(
+        """
+        import os
+
+        from csiapps.config import site_url
+
+        os.environ.pop("CSIAPPS_INSTITUTE", None)
+        try:
+            site_url()
+        except ValueError as error:
+            print(str(error))
+        """
+    ).startswith("Set CSIAPPS_INSTITUTE")
 
 
 def test_csiapps_dash_is_not_auto_imported_by_the_package():

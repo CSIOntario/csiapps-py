@@ -5,7 +5,7 @@ Python), Dash, or Streamlit web applications.
 
 The public API mirrors the R package's ``NAMESPACE``, module by module:
 
-* ``config``  -- set_institute, is_sandbox_mode
+* ``config``  -- institute environment variable, is_sandbox_mode
 * ``auth``    -- check_secrets, PKCE, token exchange
 * ``client``  -- make_request, fetch_org_options/profiles
 * ``sandbox`` -- register_sandbox_schema, create_*, ...
@@ -41,7 +41,7 @@ from .sandbox import (
     register_sandbox_schema,
 )
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 
 __all__ = [
     "AuthenticationError",

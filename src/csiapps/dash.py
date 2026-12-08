@@ -418,6 +418,7 @@ def attach(app: Dash, public_routes: list[str] | None = None,
     server = app.server
     if getattr(server, _ATTACHED_FLAG, False):
         return app
+    config.get_institute()
     setattr(server, _ATTACHED_FLAG, True)
 
     # Registered in both modes: layout_wrapper always links to it, and a sandbox
