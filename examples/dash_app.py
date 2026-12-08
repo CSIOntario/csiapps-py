@@ -9,6 +9,7 @@ below. Set CSIAPPS_ACCESS_TOKEN to have the header show your real /me identity.
 To run it against production instead:
 
     export CSIAPPS_ENV=production
+    export CSIAPPS_INSTITUTE=csiontario
     export CSIAPPS_CLIENT_ID=...  CSIAPPS_CLIENT_SECRET=...
     export CSIAPPS_REDIRECT_URI=https://your-app/redirect
     export CSIAPPS_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
@@ -24,7 +25,6 @@ import csiapps
 from csiapps.dash import attach, layout_wrapper
 
 # Seed dummy registration data (sandbox is the default mode).
-csiapps.set_institute("csiontario")
 csiapps.create_sport_org("Rowing Canada", id=100)
 csiapps.create_sport_org("Swim BC", id=200)
 csiapps.create_profile(5, 100)

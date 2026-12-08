@@ -125,8 +125,8 @@ def check_secrets(verbose: bool = False, sandbox: bool | None = None) -> bool:
 
     - **Sandbox mode:** OAuth secret checks are skipped entirely (the sandbox
       simulates login and needs no client credentials). Instead the presence or
-      absence of ``CSIAPPS_ACCESS_TOKEN`` is reported to stderr, and the function
-      never raises.
+      absence of ``CSIAPPS_ACCESS_TOKEN`` is reported to stderr. Institute
+      configuration is validated in either mode.
     - **Production mode:** the OAuth client ID (a secret is optional for PKCE) and the URLs derived
       from the configured institute plus ``CSIAPPS_REDIRECT_URI`` are checked,
       and a :class:`ValueError` lists anything missing or malformed.
@@ -146,9 +146,8 @@ def check_secrets(verbose: bool = False, sandbox: bool | None = None) -> bool:
         a positive assurance the required configuration is present.
 
     Raises:
-        ValueError: In production mode only, if the client id is
-            missing, or an OAuth URL does not start with ``http://`` or
-            ``https://``.
+        ValueError: If no valid institute is configured, or if a required OAuth
+            setting is missing or malformed in production.
 
     Example:
         ```python
@@ -159,10 +158,10 @@ def check_secrets(verbose: bool = False, sandbox: bool | None = None) -> bool:
         ```
 
     Note:
-        The auth and token URLs are derived from the institute set via
-        [`set_institute`][csiapps.config.set_institute], not read directly from
-        the environment, so set the institute before calling this.
+        Set ``CSIAPPS_INSTITUTE`` in the app environment to select the host
+        used for OAuth and API calls.
     """
+    config.get_institute()
     if sandbox is None:
         sandbox = config.is_sandbox_mode()
 

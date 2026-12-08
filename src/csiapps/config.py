@@ -1,13 +1,4 @@
-"""Package configuration: target institute and sandbox-mode resolution.
-
-Mirrors the R package's ``package_state`` environment, the ``csiapps.sandbox``
-option, and the ``CSIAPPS_ENV`` environment variable. Ports of
-``set_institute()``, ``is_sandbox_mode()``, and the ``*_URL()`` helpers from
-``R/utils.R``.
-
-ponytail: module-level state dict, not a Config class -- a direct mirror of the
-R global. There is only ever one configuration per process.
-"""
+"""Environment configuration for the target institute and sandbox mode."""
 
 import os
 import sys
@@ -27,40 +18,13 @@ def _message(text: str) -> None:
 # `sandbox_override` mirrors the R `csiapps.sandbox` option: None means "unset,
 # fall back to CSIAPPS_ENV"; anything else forces the mode (see is_sandbox_mode).
 _state = {
-    "institute": "csipacific",
+    "institute": None,
     "sandbox_override": None,
 }
 
 
 def set_institute(institute: str = "csipacific") -> None:
-    """Set the target institute for all subsequent API calls.
-
-    The institute determines the base host every request is sent to and which
-    logo the Shiny chrome renders. It is process-wide global state (a direct
-    mirror of the R package's ``package_state`` environment): there is only ever
-    one configured institute per process, so set it once at startup.
-
-    Args:
-        institute: Which CSI institute to target. Must be one of
-            ``"csipacific"``, ``"csiontario"``, or ``"csiatlantic"``.
-            Defaults to ``"csipacific"``.
-
-    Raises:
-        ValueError: If ``institute`` is not one of the supported values.
-
-    Example:
-        ```python
-        import csiapps
-
-        csiapps.set_institute("csiontario")
-        ```
-
-    Note:
-        This only selects the target host; it does not authenticate. See
-        [`check_secrets`][csiapps.auth.check_secrets] for credential setup and
-        [`is_sandbox_mode`][csiapps.config.is_sandbox_mode] for whether requests
-        actually reach the network.
-    """
+    """Set the fallback institute for existing callers."""
     if not (isinstance(institute, str) and institute in _VALID_INSTITUTES):
         raise ValueError(
             f"institute must be one of {_VALID_INSTITUTES!r}, got {institute!r}"
@@ -68,12 +32,21 @@ def set_institute(institute: str = "csipacific") -> None:
     _state["institute"] = institute
 
 
+def _institute_from_env() -> str | None:
+    institute = os.environ.get("CSIAPPS_INSTITUTE", "")
+    return institute if institute in _VALID_INSTITUTES else None
+
+
 def get_institute() -> str:
-    return _state["institute"]
+    """Resolve the target institute from CSIAPPS_INSTITUTE."""
+    institute = _institute_from_env() or _state["institute"]
+    if institute is None:
+        raise ValueError(f"Set CSIAPPS_INSTITUTE to one of: {', '.join(_VALID_INSTITUTES)}")
+    return institute
 
 
 def site_url() -> str:
-    return f"https://apps.{_state['institute']}.ca"
+    return f"https://apps.{get_institute()}.ca"
 
 
 def auth_url() -> str:

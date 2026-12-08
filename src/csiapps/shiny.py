@@ -238,7 +238,7 @@ def ui_wrapper(*args: TagChild, sandbox: bool | None = None) -> Tag:
     children = [
         ui.head_content(
             ui.tags.script(ui.HTML(_HANDLERS_JS)),
-            ui.tags.link(rel="shortcut icon", href=chrome.FAVICON),
+            ui.tags.link(rel="shortcut icon", href=chrome.favicon_src()),
         ),
         _csi_chrome_styles(),
         _navbar_ui(),
@@ -312,6 +312,7 @@ def server_wrapper(
         sandbox = config.is_sandbox_mode()
 
     def server(input, output, session):
+        config.get_institute()
         user_token = reactive.value(None)
         userinfo = reactive.value(None)
         logged_out = reactive.value(False)

@@ -61,6 +61,23 @@ def test_make_request_get_parses_json():
 
 
 @respx.mock
+def test_api_requests_use_deployment_institute(monkeypatch):
+    monkeypatch.setenv("CSIAPPS_INSTITUTE", "csiatlantic")
+    config.set_institute("csiontario")
+    warehouse = respx.get("https://apps.csiatlantic.ca/api/warehouse/v2/data-records/").mock(
+        return_value=httpx.Response(200, json={"results": []})
+    )
+    registration = respx.get("https://apps.csiatlantic.ca/api/registration/v2/organization/").mock(
+        return_value=httpx.Response(200, json={"results": [{"id": 42, "name": "Test org"}]})
+    )
+    assert make_request("api/warehouse/v2/data-records/", token="tok", sandbox=False) == {
+        "results": []
+    }
+    assert fetch_org_options(token="tok", sandbox=False) == {42: "Test org"}
+    assert warehouse.called and registration.called
+
+
+@respx.mock
 def test_make_request_http_error_raises():
     respx.get(f"{SITE}/api/thing").mock(return_value=httpx.Response(403, text="nope"))
     with pytest.raises(RuntimeError, match=r"API request failed \(403\)"):

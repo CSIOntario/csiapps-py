@@ -83,6 +83,10 @@ def logo_src() -> str:
     return _LOGOS.get(config.get_institute(), _LOGOS["csiontario"])
 
 
+def favicon_src() -> str:
+    return FAVICON if config.get_institute() == "csiontario" else logo_src()
+
+
 def institute_name() -> str:
     """The institute's display name, as it appears in the footer."""
     return _DISPLAY_NAMES.get(config.get_institute(), _DISPLAY_NAMES["csiontario"])

@@ -13,7 +13,6 @@ import csiapps
 from csiapps.shiny import server_wrapper, ui_wrapper
 
 # Seed dummy registration data (sandbox is the default mode).
-csiapps.set_institute("csiontario")
 csiapps.create_sport_org("Rowing Canada", id=100)
 csiapps.create_sport_org("Swim BC", id=200)
 csiapps.create_profile(5, 100)
