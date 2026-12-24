@@ -44,6 +44,20 @@ def test_institute_name_and_footer():
     assert chrome.footer_text() == f"© {date.today().year} CSI Atlantic"
 
 
+def test_bug_report_url_follows_the_institute_and_names_the_app():
+    urls = set()
+    for institute in ("csipacific", "csiontario", "csiatlantic"):
+        set_institute(institute)
+        url = chrome.bug_report_url()
+        assert url == chrome._BUG_REPORT_URLS[institute]
+        # Scheme, port and query are dropped: the bug report app matches host + path.
+        assert chrome.bug_report_url("https://app.example:8050/a b/?code=x") == (
+            f"{url}?from=app.example%2Fa%20b%2F"
+        )
+        urls.add(url)
+    assert len(urls) == 3
+
+
 @pytest.mark.parametrize(
     "userinfo,sandbox,expected",
     [
@@ -128,6 +142,13 @@ def test_both_frameworks_show_the_same_footer_text():
     set_institute("csiontario")
     assert chrome.footer_text() in str(ui_wrapper(sandbox=True))
     assert chrome.footer_text() in render_dash(sandbox=True)
+
+
+def test_both_frameworks_link_to_the_institutes_bug_report_app():
+    for institute in ("csipacific", "csiontario", "csiatlantic"):
+        set_institute(institute)
+        assert f'href="{chrome.bug_report_url()}"' in str(ui_wrapper(sandbox=True))
+        assert chrome.bug_report_url() in render_dash(sandbox=True)
 
 
 def test_both_frameworks_show_the_same_unauthenticated_copy(monkeypatch):

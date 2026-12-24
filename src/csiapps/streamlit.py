@@ -460,8 +460,10 @@ _STREAMLIT_CSS = f"""
 }}
 #csi-navbar .csiapps-logout {{ color:#b91c1c; text-decoration:none; }}
 #footer .csiapps-footer-inner {{
-  display:flex; align-items:center; min-height:52px; padding:0 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  min-height:52px; padding:0 16px;
 }}
+#footer .csiapps-footer-inner p {{ margin:0; }}
 .stMainBlockContainer {{ padding-bottom:90px; }}
 </style>
 """
@@ -500,9 +502,14 @@ def _chrome_html(sandbox: bool, session: dict | None) -> str:
 
 
 def _footer_html() -> str:
+    # st.html strips inline onclick handlers, so the page address is added here.
+    bug_report_url = html_lib.escape(chrome.bug_report_url(_context_url()), quote=True)
     return f"""
 <footer id="footer">
-  <div class="csiapps-footer-inner"><p>{html_lib.escape(chrome.footer_text())}</p></div>
+  <div class="csiapps-footer-inner">
+    <p>{html_lib.escape(chrome.footer_text())}</p>
+    <a href="{bug_report_url}" target="_blank" rel="noopener">{chrome.BUG_REPORT_TEXT}</a>
+  </div>
 </footer>
 """
 

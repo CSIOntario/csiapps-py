@@ -506,6 +506,17 @@ def test_footer_shows_the_institute_and_year():
     assert str(date.today().year) in out
 
 
+def test_bug_report_link_names_the_page_that_requested_the_layout():
+    from dash import Dash
+
+    app = Dash(__name__)
+    csidash.attach(app, sandbox=True)
+    app.layout = csidash.layout_wrapper(sandbox=True)
+    page = "https://app.example/reports"
+    response = app.server.test_client().get("/_dash-layout", headers={"Referer": page})
+    assert chrome.bug_report_url(page) in str(response.json)
+
+
 def test_nav_links_are_rendered():
     out = render(sandbox=True, nav_links=[{"label": "Reports", "href": "/reports"}])
     assert "Reports" in out

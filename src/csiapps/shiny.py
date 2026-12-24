@@ -174,14 +174,26 @@ def _navbar_ui():
 
 
 def _footer_ui():
+    bug_report_url = chrome.bug_report_url()
     return ui.tags.footer(
         ui.tags.div(
             ui.tags.p(
                 ui.HTML(chrome.footer_text()),
                 class_="col-md-4 mb-0",
             ),
-            ui.tags.ul(class_="nav col-md-4 justify-content-end"),
-            class_="d-flex flex-wrap justify-content-between align-items-center py-3 container",
+            ui.tags.a(
+                chrome.BUG_REPORT_TEXT,
+                href=bug_report_url,
+                target="_blank",
+                rel="noopener",
+                style="margin-left: auto; padding: 0 15px;",
+                # Tells the bug report app which app to preselect.
+                onclick=(
+                    f"this.href = '{bug_report_url}?from=' + "
+                    "encodeURIComponent(location.hostname + location.pathname)"
+                ),
+            ),
+            class_="d-flex flex-wrap justify-content-between align-items-baseline py-3 container",
         ),
         id="footer",
         class_="mt-4 bg-dark text-white border-top border-light fixed-bottom",
@@ -201,7 +213,8 @@ def ui_wrapper(*args: TagChild, sandbox: bool | None = None) -> Tag:
 
     Adds the CSI navbar, footer, an auth-status line, the favicon and
     redirect/reset message handlers, and — in sandbox mode — a banner making it
-    obvious the app is not connected to the live warehouse. Use it in place of
+    obvious the app is not connected to the live warehouse. The footer links to
+    the institute's bug report app. Use it in place of
     ``ui.page_fluid`` at the top of an app's UI definition; pair it with
     [`server_wrapper`][csiapps.shiny.server_wrapper] on the server side.
 

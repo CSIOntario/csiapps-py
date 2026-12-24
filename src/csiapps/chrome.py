@@ -12,6 +12,7 @@ There is one chrome, parameterised by one institute.
 """
 
 from datetime import date
+from urllib.parse import quote, urlsplit
 
 from . import config
 
@@ -48,7 +49,8 @@ CHROME_CSS = """
       border-top: 1px solid #e6e6e6 !important;
       z-index: 1030;
     }
-    #footer p, #footer a { color: #1f2937 !important; }
+    #footer p { color: #1f2937 !important; }
+    #footer a { color: #0d6efd !important; text-decoration: underline !important; }
     """
 
 # Copy. Em dashes are literal characters, not `&mdash;`: Shiny passes these
@@ -74,6 +76,13 @@ _DISPLAY_NAMES = {
     "csiontario": "CSI Ontario",
     "csiatlantic": "CSI Atlantic",
 }
+# Deployments of CSIOntario/bug-reports.
+_BUG_REPORT_URLS = {
+    "csiontario": "https://01a291c1-5839-2139-a76f-6940b5fa377b.share.connect.posit.cloud/",
+    "csipacific": "https://01a2a50e-ec83-219f-23a8-a14836a564f8.share.connect.posit.cloud/",
+    "csiatlantic": "https://01a2a518-2881-5c50-b55d-6ce4f7522bc5.share.connect.posit.cloud/",
+}
+BUG_REPORT_TEXT = "Report a bug"
 
 LOGO_HEIGHT = "48px"
 
@@ -95,6 +104,19 @@ def institute_name() -> str:
 def footer_text() -> str:
     """The footer copyright line, e.g. ``'© 2026 CSI Pacific'``."""
     return f"© {date.today().year} {institute_name()}"
+
+
+def bug_report_url(page_url: str | None = None) -> str:
+    """The institute's bug report app.
+
+    ``page_url`` is the address of the app linking to it, passed on as ``?from=``
+    so the bug report app can preselect that app.
+    """
+    url = _BUG_REPORT_URLS.get(config.get_institute(), _BUG_REPORT_URLS["csiontario"])
+    page = urlsplit(page_url or "")
+    if not page.hostname:
+        return url
+    return f"{url}?from={quote(page.hostname + page.path, safe='')}"
 
 
 def signed_in_text(userinfo: dict | None, sandbox: bool) -> str:

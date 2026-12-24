@@ -340,6 +340,10 @@ def test_chrome_escapes_user_info():
     assert f"?{csist.LOGOUT_PARAM}=1" in rendered
 
 
+def test_footer_links_to_the_bug_report_app(streamlit_state):
+    assert f'href="{csist.chrome.bug_report_url(REDIRECT)}"' in csist._footer_html()
+
+
 @pytest.mark.parametrize("status,payload", [
     (401, {}),
     (403, {"detail": "Authentication credentials were not provided."}),

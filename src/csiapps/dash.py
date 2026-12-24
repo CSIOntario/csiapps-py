@@ -485,15 +485,26 @@ def _navbar(nav_links, sandbox):
 
 
 def _footer():
+    # React drops inline onclick handlers, so take the page address from the
+    # Referer of the browser's layout request.
+    page_url = request.referrer if has_request_context() else None
     return html.Footer(
         html.Div(
             [
                 html.P(chrome.footer_text(), className="col-md-4 mb-0"),
-                html.Ul(className="nav col-md-4 justify-content-end"),
+                html.A(
+                    chrome.BUG_REPORT_TEXT,
+                    href=chrome.bug_report_url(page_url),
+                    target="_blank",
+                    rel="noopener",
+                    style={"marginLeft": "auto", "padding": "0 15px"},
+                ),
             ],
             className=(
-                "d-flex flex-wrap justify-content-between align-items-center py-3 container"
+                "d-flex flex-wrap justify-content-between align-items-baseline py-3 container"
             ),
+            # Inline because Dash apps need not load Bootstrap.
+            style={"display": "flex", "alignItems": "baseline"},
         ),
         id="footer",
         className="mt-4 bg-dark text-white border-top border-light fixed-bottom",
